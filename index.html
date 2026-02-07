@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist Digital - Seguridad Privada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #3b82f6;
+        }
+        body {
+            background-color: #f8fafc;
+        }
+        .signature-pad {
+            border: 2px dashed #cbd5e1;
+            background: white;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        @media (prefers-color-scheme: dark) {
+            body { background-color: #0f172a; color: #f1f5f9; }
+            .card { background-color: #1e293b; border-color: #334155; }
+            input, select, textarea { background-color: #334155; color: white; border-color: #475569; }
+            .signature-pad { background: #1e293b; border-color: #475569; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Checklist de Supervisión</h1>
+            <span id="live-clock" class="text-sm font-mono bg-slate-200 dark:bg-slate-700 px-3 py-1 rounded">00:00:00</span>
+        </div>
+
+        <form id="checklistForm" class="space-y-6">
+            <!-- Sección 1: Datos Generales -->
+            <div class="card p-6 rounded-xl border bg-white shadow-sm space-y-4">
+                <h2 class="text-lg font-semibold border-b pb-2 text-blue-600 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    1. Datos de Recepción
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ID Incidente</label>
+                        <input type="text" id="incidenteId" placeholder="Ej: INC-001" class="w-full p-2 rounded border focus:ring-2 focus:ring-blue-500 outline-none" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nivel de Anomalía</label>
+                        <select id="nivelAnomalia" class="w-full p-2 rounded border focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="1 - Técnica">Nivel 1: Técnica</option>
+                            <option value="2 - Conducta">Nivel 2: Conducta</option>
+                            <option value="3 - Emergencia">Nivel 3: Emergencia</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1">Caseta / Ubicación</label>
+                        <input type="text" id="ubicacion" placeholder="Nombre de la caseta" class="w-full p-2 rounded border focus:ring-2 focus:ring-blue-500 outline-none" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 2: Verificación en Sitio -->
+            <div class="card p-6 rounded-xl border bg-white shadow-sm space-y-4">
+                <h2 class="text-lg font-semibold border-b pb-2 text-blue-600 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    2. Verificación en Sitio
+                </h2>
+                <div class="space-y-3">
+                    <label class="flex items-center space-x-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-100">
+                        <input type="checkbox" name="check" value="Personal en puesto" class="w-5 h-5 text-blue-600">
+                        <span>Personal alerta y en su puesto</span>
+                    </label>
+                    <label class="flex items-center space-x-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-100">
+                        <input type="checkbox" name="check" value="Uniforme completo" class="w-5 h-5 text-blue-600">
+                        <span>Uniforme completo y reglamentario</span>
+                    </label>
+                    <label class="flex items-center space-x-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-100">
+                        <input type="checkbox" name="check" value="Cámaras sin obstrucción" class="w-5 h-5 text-blue-600">
+                        <span>Cámaras sin obstrucciones físicas</span>
+                    </label>
+                </div>
+
+                <!-- Botón de Evidencia Fotográfica -->
+                <div class="mt-4">
+                    <label class="block text-sm font-medium mb-2">Evidencia Fotográfica (Max 3)</label>
+                    <div class="flex items-center justify-center w-full">
+                        <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-600 hover:bg-slate-100">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <svg class="w-8 h-8 mb-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                <p class="text-sm text-slate-500"><span class="font-semibold">Click para capturar</span> o subir fotos</p>
+                            </div>
+                            <input type="file" id="fotoInput" class="hidden" accept="image/*" multiple />
+                        </label>
+                    </div>
+                    <div id="fotoPreview" class="flex gap-2 mt-2 overflow-x-auto"></div>
+                </div>
+            </div>
+
+            <!-- Sección 3: Firma y Cierre -->
+            <div class="card p-6 rounded-xl border bg-white shadow-sm space-y-4">
+                <h2 class="text-lg font-semibold border-b pb-2 text-blue-600 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                    3. Firma de Conformidad
+                </h2>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium">Firma del Supervisor</label>
+                    <canvas id="signatureCanvas" class="signature-pad w-full h-40 rounded-lg" width="500" height="200"></canvas>
+                    <button type="button" onclick="clearSignature()" class="text-xs text-red-500 font-semibold uppercase tracking-wider">Limpiar Firma</button>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Acciones tomadas</label>
+                    <textarea id="acciones" rows="3" placeholder="Detalle las medidas correctivas..." class="w-full p-2 rounded border focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex flex-col space-y-3 pb-10">
+                <button type="button" onclick="generateReport()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-95 text-lg">
+                    Finalizar y Enviar Reporte
+                </button>
+                <button type="reset" onclick="clearSignature()" class="w-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-2 rounded-xl">
+                    Limpiar Todo
+                </button>
+            </div>
+        </form>
+
+        <!-- Modal de Resultado -->
+        <div id="resultModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 dark:border-slate-700">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">Resumen de Incidencia</h3>
+                    <button onclick="closeModal()" class="text-slate-400">&times;</button>
+                </div>
+                <pre id="reportText" class="text-sm bg-slate-100 dark:bg-slate-900 p-4 rounded-lg whitespace-pre-wrap mb-4 max-h-80 overflow-y-auto font-mono border dark:border-slate-700"></pre>
+                <div class="grid grid-cols-1 gap-3">
+                    <button onclick="copyToClipboard()" id="copyBtn" class="bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold transition-colors">
+                        Copiar para WhatsApp / Central
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Reloj en tiempo real
+        function updateClock() {
+            const now = new Date();
+            const clockEl = document.getElementById('live-clock');
+            if (clockEl) clockEl.innerText = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Configuración de Firma
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function startDrawing(e) {
+            drawing = true;
+            ctx.beginPath();
+            const pos = getPos(e);
+            ctx.moveTo(pos.x, pos.y);
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function draw(e) {
+            if (!drawing) return;
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = window.matchMedia('(prefers-color-scheme: dark)').matches ? '#ffffff' : '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            if (e.cancelable) e.preventDefault();
+        }
+
+        function stopDrawing() { drawing = false; }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Manejo de Fotos
+        const fotoInput = document.getElementById('fotoInput');
+        const fotoPreview = document.getElementById('fotoPreview');
+        let totalFotos = 0;
+
+        fotoInput.addEventListener('change', function(e) {
+            const files = e.target.files;
+            for(let file of files) {
+                if(totalFotos >= 3) break;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = document.createElement('img');
+                    img.src = event.target.result;
+                    img.className = "w-20 h-20 object-cover rounded-lg border flex-shrink-0";
+                    fotoPreview.appendChild(img);
+                    totalFotos++;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function generateReport() {
+            const id = document.getElementById('incidenteId').value || "N/A";
+            const nivel = document.getElementById('nivelAnomalia').value;
+            const ubicacion = document.getElementById('ubicacion').value || "N/A";
+            const acciones = document.getElementById('acciones').value || "Sin observaciones adicionales";
+            
+            const checks = Array.from(document.querySelectorAll('input[name="check"]:checked'))
+                                .map(c => `✅ ${c.value}`)
+                                .join('\n');
+
+            const report = `🚨 *REPORTE DE SUPERVISIÓN FINALIZADO*\n` +
+                           `----------------------------------\n` +
+                           `🆔 *INCIDENTE:* ${id}\n` +
+                           `📍 *UBICACIÓN:* ${ubicacion}\n` +
+                           `⚠️ *NIVEL:* ${nivel}\n` +
+                           `⏰ *HORA:* ${new Date().toLocaleTimeString()}\n\n` +
+                           `🔍 *VERIFICACIONES EN CAMPO:*\n${checks || "Ninguna seleccionada"}\n\n` +
+                           `📸 *EVIDENCIA:* ${totalFotos} fotos capturadas.\n` +
+                           `✍️ *FIRMA:* Registrada digitalmente.\n\n` +
+                           `📝 *ACCIONES TOMADAS:*\n${acciones}\n` +
+                           `----------------------------------\n` +
+                           `_Reporte generado vía Sistema de Gestión Móvil_`;
+
+            document.getElementById('reportText').innerText = report;
+            document.getElementById('resultModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.add('hidden');
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('reportText').innerText;
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            
+            const btn = document.getElementById('copyBtn');
+            const originalText = btn.innerText;
+            btn.innerText = "✅ ¡REPORTE COPIADO!";
+            btn.classList.replace('bg-green-600', 'bg-blue-600');
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.classList.replace('bg-blue-600', 'bg-green-600');
+            }, 3000);
+        }
+    </script>
+</body>
